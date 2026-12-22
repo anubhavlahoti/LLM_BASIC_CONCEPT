@@ -122,6 +122,8 @@ python simple_rag_gemini.py
 
 ### Expected Output
 
+Your wording, chunk count and scores will differ.
+
 ```
 --- LlamaIndex Debugging Enabled ---
 
@@ -129,20 +131,18 @@ python simple_rag_gemini.py
 Successfully loaded 1 document(s).
 
 --- 3. Creating Nodes/Chunks with SentenceSplitter ---
-Document split into 8 chunks.
+Document split into N chunks.
 
 --- 4. Creating Index from Nodes ---
 Index created successfully.
 
---- 5. Asking Question: 'What is the primary goal of ASP Claim process?' ---
+--- 5. Asking Question: 'What is the goal of the Library Book Reservation System?' ---
 
 ==================================================
 FINAL RAG RESPONSE
 ==================================================
-Answer: The primary goal of the ASP Claim process is to create a new ASP
-Claim data structure and develop a utility that enables the generation of
-Credit Notes (CN) for ASPs based on predefined business logic, validations,
-and financial year rules.
+Answer: The goal is to let library members reserve books online, so they
+spend less time waiting and staff no longer track holds on paper.
 
 --------------------------------------------------
 RETRIEVED CONTEXT CHUNKS (Nodes)
@@ -252,7 +252,7 @@ Settings.embed_model = GoogleGenAIEmbedding(model_name="text-embedding-005")
 
 ### Customize Your Query
 
-Edit line 60 in `simple_rag_gemini.py`:
+Edit `user_query` in `simple_rag_gemini.py`:
 ```python
 user_query = "Your custom question here?"
 ```
