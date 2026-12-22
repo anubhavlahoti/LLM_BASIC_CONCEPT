@@ -76,7 +76,7 @@ def run_advanced_rag_gemini():
     
     # --- 5. Querying ---
     query_engine = index.as_query_engine(similarity_top_k=4) 
-    user_query = "What is the primary goal of ASP Claim process?"
+    user_query = "What is the goal of the Library Book Reservation System?"
     
     print(f"\n--- 5. Asking Question: '{user_query}' ---")
     response = query_engine.query(user_query)
