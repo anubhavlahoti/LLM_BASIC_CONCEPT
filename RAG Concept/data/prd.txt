@@ -1,1 +1,55 @@
-ASP Claim & Credit Note Generation Utility1.	ObjectiveTo create a new ASP Claim data structure and develop a utility that enables the generation of Credit Notes (CN) for ASPs based on predefined business logic, validations, and financial year rules.2.	ScopeIn Scope*	New ASP Claim Table with defined columns.*	ASP data upload functionality.*	Business logic for Credit Note (CN) generation.*	FIFO-based price and tax calculation from Sales Invoices.*	Validation checks before CN creation.*	CN download/output functionality with invoice and CN references.*	Financial year restrictions for CN issuance.3.	Functional Requirementsa.	ASP Claim Table StructureColumn NameData TypeNotesCall Closure DateDateStandard FormatReturn DateDateStandard FormatBrandListSamsung, Apple, Xiomi, Bosch, OnePlus, Return order No.StringReturner’s service center codeStringValid center code from Brand CRM, partner ID to be fetched based on this data.Returner’s service center nameStringAuto-filled from master if code existsCourier companyStringFree textTracking No.StringAlphanumericIMEI/SN No.StringAlphanumericCase NumberStringWarranty TypeStringIn Warranty [IW] / Out of Warranty [OW]/ Out Warranty as In Warranty [OW-IW]Returned quantityInteger>0OEM QCList“Pass” or “Fail”Original Part CodePart code which is replacedConsumed Part CodeStringCN based on this part code.Service Part CodeStringPurchase InvoiceRepair TypeStringL0, L1, L2, L2.5, L3, FlatService Payout RateDecimal (10,2)Auto calculated based on Repair Type, Service Type and/or Product TypeService TypeListMSC-A , MSC-B, MSC–E, MSC, MSC-P, Product TypeListAC, Ref, Mobile, Laptop, Microwave, TV, GeneralIncentiveDecimal (10,2)PenaltyDecimal (10,2)Consigned InvStringYes/NoHSNStringCenter RO No.StringReturn order referenceCOCO-FOFOStringType of centerASP PriceDecimal(10,2)Calculated in CN generationTaxDecimal(10,2)Calculated in CN generationTotalDecimal(10,2)ASP Price + TaxCustomer CodeStringValidated from masterVendor CodeStringValidated from masterZoneStringBatch NoStringGrouping for CN generationPayout (Yes/No)BooleanEligible for CN only if YES; Additional check if QC (OEM or Qdigi) is fail, Payout can’t be set YesQdigi QCList“Pass” or “Fail”Invoice TypeListCN/PINVb.	Data UploadFormat: CSV/XLSX with exact column names. Validations: - All mandatory fields present. - Data type validation. - Show descriptive errors per row if invalid. Post-Upload: Store data in ASP Claim table.c.	Credit Note (CN) Generation Utility [ONLY in FOFO]Input Criteria:*	Brand*	Service Center*	Batch No. (single, range, or comma-separated list).*	System filters rows from the ASP Claim table where:o	QDigi QC = 'Pass' AND OEM QC = 'Pass' OR OEM QC = 'Pass'.o	Payout = YES.o	CN not generatedo	Warranty Type is either IW or OW-IWo	Consumed Part Code is type of inventory Calculation Logic:*	Identify Sales Invoice(s) for the returned parts on a FIFO basis.*	Ensure CN is not already issued for those invoice-part combinations.*	Calculate ASP Price, Tax, and Total.*	If no matching Sales Invoice found ? Error: 'Parts not sold – Part Code: [x]'. Confirmation Step: Show table preview of matched records. - If any ASP Price is missing ? Error message.  CN Creation: - Auto-create CN against matched Sales Invoices (FIFO). - Respect financial year limit (last FY up to 30-Nov).  Output & Download: - Output file with Sales Invoice No., Credit Note No., Part Code, Returned Quantity, ASP Price, Tax, Total.4.	Error Messages & Edge CasesError Messages:*	Upload Errors:o	Mandatory field [field_name] missing in row [x].'o	'Invalid data format in [field_name] at row [x].'*	CN Generation Errors:o	'No entries found for provided Batch No.'o	'Parts not sold – Part Code: [x]'o	'Price not found for one or more items. Please update the price before CN creation.'o	'CN cannot be issued for the last FY after 30-Nov.'o	'CN already exists for Part Code [x] in Invoice [y].' Edge Cases:*	Partial return handling.*	Call number + Part Code Unique Check*	Duplicate IMEI/SN handling.*	Range Batch No input expansion.*	If payout is marked as Yes for a Case No., no new ASP claim for that Case No. should appear in the current month or any future period while uploading new data.*	Each ASP [Supplier] can work on multiple brands and each Brand will have a different ID in each type of CRM*	Approval Module – Post CN and Claim Invoice *	Mark Block Quantity against ASP [jitna quantity aab tak consumer kar sakta hai]– need to discuss*	Adjustment Quantity -?
+Library Book Reservation System - Product Requirements Document
+(Fictional sample document for the RAG example)
+
+## 1. Objective
+The goal of the Library Book Reservation System is to let members of the fictional Maplewood City Library reserve books online, so that they spend less time waiting and staff no longer track holds on paper.
+
+## 2. Problem
+Members currently phone or visit a branch to ask whether a book is available. Staff write holds in a paper ledger, which leads to lost requests, unclear queue order and books left uncollected on the hold shelf.
+
+## 3. Scope
+In scope:
+- Online search of the library catalogue
+- Reserving a book that is on loan or on the shelf
+- A waiting queue for each title
+- Email notifications when a book is ready
+- A staff screen for managing the hold shelf
+
+Out of scope:
+- E-books and audiobooks
+- Late fee payments
+- Loans between different library systems
+
+## 4. Users
+- Member: searches the catalogue, places reservations and cancels them.
+- Librarian: marks books as ready, extends holds and removes expired ones.
+- Branch manager: views reports on demand and collection rates.
+
+## 5. Functional Requirements
+R1. The system shall let a member hold up to 5 active reservations at a time.
+R2. The system shall place reservations for the same title in a first come, first served queue.
+R3. The system shall email the next member in the queue when a copy is returned.
+R4. The system shall keep a ready book on the hold shelf for 7 days.
+R5. The system shall cancel an uncollected reservation after 7 days and offer the book to the next member.
+R6. The system shall let a member choose the branch where they collect the book.
+R7. The system shall show a member their current position in the queue.
+
+## 6. Validation Rules
+- A member with an expired card cannot place a reservation.
+- A member cannot reserve a title they already have on loan.
+- A member cannot reserve the same title twice.
+
+## 7. Edge Cases
+- If every copy of a title is lost, all reservations for it are cancelled and the members are notified.
+- If a branch is closed on the last day of a hold, the hold is extended to the next open day.
+- If an email cannot be delivered, the librarian sees an alert and contacts the member by phone.
+
+## 8. Success Metrics
+- 80 percent of reservations are placed online within 6 months of launch.
+- Fewer than 10 percent of ready books go uncollected.
+- Average time staff spend on each hold falls from 6 minutes to 2 minutes.
+
+## 9. Rollout
+Phase 1: One pilot branch for 8 weeks, with online reservations and email notifications.
+Phase 2: All branches, with the choice of collection branch.
+Phase 3: Reports for branch managers.
